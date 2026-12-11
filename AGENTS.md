@@ -30,6 +30,7 @@ Run them from the project folder. They use the virtual environment in `.venv/`.
 | ASCII check | `grep -rlP '[^\x00-\x7F]' agentic_os tests skills routines memory *.md roster.json` (no output = good) |
 | Lint / format | none yet (ruff is not installed) |
 | Check the memory (free) | `.venv/bin/python -m agentic_os.memory health` |
+| Search the notes (free; also the box on the /brain page and `GET /api/memory/search?q=...`) | `.venv/bin/python -m agentic_os.memory search "words" [--limit N]` |
 | Morning facts (free) | `.venv/bin/python -m agentic_os.briefing` |
 | Today panel facts as JSON (free) | `.venv/bin/python -m agentic_os.today` |
 | Convert documents in raw/ to Markdown (free) | `.venv/bin/python -m agentic_os.documents convert-new` |

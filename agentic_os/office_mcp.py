@@ -83,6 +83,27 @@ def memory_search(arguments, job_id=None):
     ], "searched": len(notes)}
 
 
+SEARCH_REPORT_CHARS = 120
+
+
+def search_report(query, limit=5):
+    """memory_search as text for people: title, path and a short snippet per note.
+
+    `python -m agentic_os.memory search` prints it. A wrong query or limit raises ToolError
+    (library code never raises SystemExit; memory.main turns the error into one).
+    """
+    found = memory_search({"query": query, "limit": limit})
+    if not found["notes"]:
+        return f"No notes found (searched {found['searched']})."
+    lines = []
+    for number, note in enumerate(found["notes"], 1):
+        snippet = note["snippet"]
+        if len(snippet) > SEARCH_REPORT_CHARS:
+            snippet = snippet[:SEARCH_REPORT_CHARS - 3] + "..."
+        lines += [f"{number}. {note['title']}", f"   memory/{note['path']}", f"   {snippet}", ""]
+    return "\n".join(lines).rstrip()
+
+
 def project_recall(arguments, job_id=None):
     """The job's project: its instructions, and the other entries that fit the query."""
     query, limit = query_of(arguments), limit_of(arguments)

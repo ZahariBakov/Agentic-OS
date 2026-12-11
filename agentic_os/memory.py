@@ -15,6 +15,7 @@ Usage (from the project folder):
     python -m agentic_os.memory check <file>
     python -m agentic_os.memory prompt
     python -m agentic_os.memory health          find problems with exact rules (free)
+    python -m agentic_os.memory search "words" [--limit N]   the notes that fit, best first (free)
 """
 
 import argparse
@@ -428,6 +429,10 @@ def main():
     commands.add_parser("prompt", help="show the memory prompt for agents")
     commands.add_parser("health", help="check the memory with exact rules (free, no AI)")
 
+    search_parser = commands.add_parser("search", help="find the notes that fit some words (free, no AI)")
+    search_parser.add_argument("query")
+    search_parser.add_argument("--limit", type=int, default=5)
+
     args = parser.parse_args()
     if args.command == "note":
         path = save_note(args.title, args.text, args.area, args.description)
@@ -443,6 +448,12 @@ def main():
         print(memory_prompt())
     elif args.command == "health":
         print(health_report())
+    elif args.command == "search":
+        from agentic_os import office_mcp  # here, not at the top: office_mcp imports memory
+        try:
+            print(office_mcp.search_report(args.query, args.limit))
+        except office_mcp.ToolError as error:
+            raise SystemExit(f"Error: {error}") from error
 
 
 if __name__ == "__main__":

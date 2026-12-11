@@ -33,7 +33,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from agentic_os import (
-    access, artifacts, brain, changes, commands, feedback, job_run, job_store, jobs, leads, limits, outcomes, project_memory, recos, routines, skills, today, weather,
+    access, artifacts, brain, changes, commands, feedback, job_run, job_store, jobs, leads, limits, office_mcp, outcomes, project_memory, recos, routines, skills, today, weather,
     wildcards, workspaces,
 )
 from agentic_os.ask import kill_group
@@ -641,6 +641,15 @@ def api_proposal_action(name: str, action: str):
 def api_brain():
     """The map of notes, areas, leads and projects (brain.py; Python, free)."""
     return brain.graph()
+
+
+@app.get("/api/memory/search")
+def api_memory_search(q: str = "", limit: int = 5):
+    """The notes that fit q, best first (office_mcp.memory_search; Python, free)."""
+    try:
+        return office_mcp.memory_search({"query": q, "limit": limit})
+    except office_mcp.ToolError as error:
+        raise HTTPException(400, str(error)) from error
 
 
 @app.get("/api/today")

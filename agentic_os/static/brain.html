@@ -24,6 +24,11 @@
     #map.focus .near { opacity: 1 !important; }
     .legend { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 8px; }
     .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+    .search { display: flex; gap: 8px; margin-bottom: 8px; }
+    .search input { flex: 1; }
+    .results { list-style: none; padding: 0; margin: 0 0 12px; }
+    .results li { margin: 4px 0; }
+    .results button { text-align: left; }
   </style>
 </head>
 <body>
@@ -149,6 +154,36 @@ function draw(graph) {
     details(node, graph);
   }
 
+  // Search the notes (GET /api/memory/search, the same search the agents use). The results
+  // show under the box; a click selects the note in the map, like a click on its dot.
+  const input = ui.el("input", { type: "search", placeholder: "Search the notes", ariaLabel: "Search the notes" });
+  const results = ui.el("ul", { className: "results" });
+  let searchNumber = 0;  // a late reply of an older search must not replace a newer one
+  async function search(event) {
+    event.preventDefault();
+    const query = input.value.trim();
+    const number = ++searchNumber;
+    if (!query) { ui.show(results); return; }
+    try {
+      const found = await ui.api("/api/memory/search?q=" + encodeURIComponent(query));
+      if (number !== searchNumber) return;
+      if (!found.notes.length) {
+        ui.show(results, ui.el("li", { className: "muted" }, `No notes found (searched ${found.searched}).`));
+        return;
+      }
+      ui.show(results, found.notes.map(note => {
+        const node = byId["note:" + note.path];
+        return ui.el("li", {},
+          ui.el("button", { type: "button", disabled: !node, onclick: () => select(node) }, note.title),
+          " ", ui.el("span", { className: "muted" }, note.description || note.snippet.slice(0, 100)));
+      }));
+    } catch (error) {
+      if (number === searchNumber) ui.show(results, ui.el("li", { className: "error" }, "Search failed: " + error.message));
+    }
+  }
+  const form = ui.el("form", { className: "search", onsubmit: search },
+    input, ui.el("button", { type: "submit", className: "primary" }, "Search"));
+
   const counts = graph.counts;
   ui.show(document.getElementById("page"),
     ui.el("section", { className: "panel" },
@@ -156,6 +191,7 @@ function draw(graph) {
       ui.el("p", { className: "muted" },
         `${counts.note || 0} notes in ${counts.area || 0} areas, ${counts.lead || 0} leads, ${counts.project || 0} projects. `
         + "Dashed lines: notes that share rare words (Python finds them; no AI)."),
+      form, results,
       ui.el("div", { className: "legend" }, Object.entries(KINDS).map(([kind, text]) =>
         ui.el("span", {}, ui.el("span", { className: "dot", style: `background: var(--${
           { area: "accent", note: "running", lead: "done", project: "stopped" }[kind]})` }), text))),
