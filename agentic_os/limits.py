@@ -15,6 +15,7 @@ Usage (from the project folder):
     python -m agentic_os.limits
 """
 
+import argparse
 import json
 import threading
 import time
@@ -96,6 +97,7 @@ def pause_reason():
 
 
 def main():
+    argparse.ArgumentParser(description="Show the saved usage limits and whether jobs wait.").parse_args()
     for name, window in load().items():
         print(f"{name:<10} {window['utilization']:>4.0%}  resets {clock(window['resetsAt'])}")
     print(f"Jobs wait: {pause_reason() or 'no'}")

@@ -7,6 +7,7 @@ Usage (from the project folder):
     python -m agentic_os.briefing      print the facts (no AI, no cost)
 """
 
+import argparse
 import time
 from datetime import datetime, timedelta
 
@@ -155,6 +156,7 @@ def facts(now=None):
 
 
 def main():
+    argparse.ArgumentParser(description="Print the morning facts (jobs, routines, memory, limits). Free, no AI.").parse_args()
     print(facts())
 
 

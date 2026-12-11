@@ -7,6 +7,7 @@ Usage (from the project folder):
     python -m agentic_os.today      print the facts as JSON
 """
 
+import argparse
 import json
 from datetime import datetime, timedelta
 
@@ -97,6 +98,7 @@ def today(now=None):
 
 
 def main():
+    argparse.ArgumentParser(description="Print the facts of the Today panel as JSON. Free, no AI.").parse_args()
     print(json.dumps(today(), indent=2))
 
 

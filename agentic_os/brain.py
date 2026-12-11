@@ -20,6 +20,7 @@ Usage (from the project folder):
     python -m agentic_os.brain          the counts, as JSON
 """
 
+import argparse
 import json
 import math
 import re
@@ -145,6 +146,7 @@ def graph(all_jobs=None):
 
 
 def main():
+    argparse.ArgumentParser(description="Print the brain map counts (notes, areas, leads, projects, edges) as JSON.").parse_args()
     print(json.dumps(graph()["counts"], indent=2, sort_keys=True))
 
 

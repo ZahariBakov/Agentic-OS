@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException
 
-from agentic_os import jobs, leads, memory, stream, two_questions, web, wildcards
+from agentic_os import artifacts, brain, briefing, jobs, leads, limits, memory, stream, today, two_questions, web, wildcards
 
 
 def test_a_new_job_id_is_never_taken(temp_jobs, monkeypatch):
@@ -40,6 +40,17 @@ def test_two_questions_help_costs_nothing(monkeypatch):
         two_questions.main()
 
     assert end.value.code == 0
+
+
+@pytest.mark.parametrize("module", [brain, briefing, today, limits, artifacts])
+def test_help_prints_usage_and_runs_nothing(module, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", [module.__name__, "--help"])
+
+    with pytest.raises(SystemExit) as end:
+        module.main()
+
+    assert end.value.code == 0
+    assert "usage" in capsys.readouterr().out
 
 
 def test_stream_goes_through_ask(monkeypatch, capsys):

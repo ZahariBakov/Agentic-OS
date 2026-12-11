@@ -10,6 +10,7 @@ Usage (from the project folder):
     python -m agentic_os.artifacts
 """
 
+import argparse
 from pathlib import Path
 
 from agentic_os.memory import file_lock, read_note, write_atomic
@@ -75,6 +76,7 @@ def rebuild_index():
 
 
 def main():
+    argparse.ArgumentParser(description="List the saved artifacts (finished job results), newest first.").parse_args()
     for meta in all_artifacts():
         print(f"{meta['date']}  {meta['job']}  ${meta['cost']}  {meta['title']}")
 
