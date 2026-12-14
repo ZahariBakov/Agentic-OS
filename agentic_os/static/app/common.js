@@ -16,6 +16,17 @@ function age(at) {
   return minutes < 90 ? `${Math.max(0, Math.round(minutes))} min` : `${(minutes / 60).toFixed(1)} hours`;
 }
 
+// The model of a job in its own color (ui.css .model), for example "sonnet".
+function modelTag(model) {
+  return model ? ui.el("span", { className: "model " + model }, model) : null;
+}
+
+// The first line of a text, at most 120 characters: the title of a job.
+function firstLine(text) {
+  const line = (text || "").trim().split("\n")[0];
+  return line.length > 120 ? line.slice(0, 117) + "..." : line;
+}
+
 function planPending(job) {
   return job.status === "waiting" && job.plan && job.plan.status === "pending";
 }

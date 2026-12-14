@@ -8,32 +8,14 @@
   <script src="/static/ui.js"></script>
 </head>
 <body>
-<div class="shell">
-<!-- The sidebar: one link per view. A view is a part of the page; the address (#jobs, #today...)
-     says which one shows (app/views.js). -->
-<nav class="sidebar" aria-label="Views">
-  <a href="#today" data-nav="today">Today</a>
-  <a href="#jobs" data-nav="jobs">Jobs <span class="count" id="count-jobs" title="Things that wait for you" hidden></span></a>
-  <a href="#new" data-nav="new">New job</a>
-  <button type="button" class="group" id="more-toggle" aria-expanded="true" aria-controls="more">More</button>
-  <div class="more" id="more">
-    <a href="#projects" data-nav="projects">Projects</a>
-    <a href="#skills" data-nav="skills">Skills</a>
-    <a href="#routines" data-nav="routines">Routines</a>
-    <a href="#recos" data-nav="recos">Recos <span class="count" id="count-recos" hidden></span></a>
-    <a href="#lessons" data-nav="lessons">Lessons <span class="count" id="count-lessons" hidden></span></a>
-    <a href="#proposals" data-nav="proposals">Proposals <span class="count" id="count-proposals" hidden></span></a>
-    <a href="#settings" data-nav="settings">Settings</a>
-  </div>
-</nav>
-
+<!-- The sidebar and the top bar come from ui.header (ui.js): the same frame on every page.
+     A view is a part of this page; the address (#jobs, #today...) says which one shows (app/views.js). -->
 <main>
   <div class="view" data-view="today">
-  <section class="panel" id="today">
-    <div class="buttons" style="justify-content: space-between">
-      <h2>Today</h2>
-      <span class="muted" id="today-hint"></span>
-    </div>
+  <section id="today">
+    <h2 class="greet" id="today-greet"></h2>
+    <div class="muted" id="today-hint"></div>
+    <div class="stats" id="today-stats"></div>
     <div class="today-cards" id="today-cards"></div>
   </section>
   </div>
@@ -172,13 +154,16 @@
   <div class="jobs-split" id="jobs-split">
   <section class="panel jobs-list">
     <div class="buttons" style="justify-content: space-between">
-      <h2>Jobs</h2>
-      <div class="buttons">
-        <span id="live" class="muted">connecting...</span>
-        <button id="run-queued">Run queued jobs</button>
-      </div>
+      <h2 style="margin: 0">All jobs</h2>
+      <button id="run-queued">Run queued jobs</button>
     </div>
     <p id="run-message"></p>
+    <div class="filters" id="job-filters" role="group" aria-label="Show jobs">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="needs">Needs you</button>
+      <button type="button" data-filter="running">Running</button>
+      <button type="button" data-filter="failed">Failed</button>
+    </div>
     <div id="jobs"></div>
   </section>
 
@@ -204,7 +189,6 @@
   </div>
   </div>
 </main>
-</div>
 
 <!-- The page's code: one file per part, in this order (main.js starts the page). -->
 <script src="/static/app/common.js"></script>

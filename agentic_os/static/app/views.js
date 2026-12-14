@@ -7,7 +7,6 @@
 const VIEWS = ["today", "jobs", "new", "projects", "skills", "routines", "recos", "lessons", "proposals",
                "settings"];
 const START_VIEW = "today";
-const MORE_KEY = "agentic-os-more-open";  // localStorage: is the "More" group open?
 
 // "#jobs/6d4726b8" -> { view: "jobs", job: "6d4726b8" }; an unknown view -> the start view.
 function route() {
@@ -18,9 +17,13 @@ function route() {
 function showView() {
   const { view, job } = route();
   document.querySelectorAll(".view").forEach(part => { part.hidden = part.dataset.view !== view; });
-  document.querySelectorAll(".sidebar a").forEach(link => {
-    if (link.dataset.nav === view) link.setAttribute("aria-current", "page");
-    else link.removeAttribute("aria-current");
+  document.querySelectorAll(".sidebar a[data-nav]").forEach(link => {
+    if (link.dataset.nav === view) {
+      link.setAttribute("aria-current", "page");
+      document.getElementById("page-title").textContent = link.dataset.label;  // the top bar (ui.header)
+    } else {
+      link.removeAttribute("aria-current");
+    }
   });
   // On a phone the Jobs view shows the list OR the job: this class says which (ui.css).
   document.getElementById("jobs-split").classList.toggle("has-job", view === "jobs" && job !== null);
@@ -69,20 +72,7 @@ function showCounts(facts) {
   }
 }
 
-// The "More" group folds; the page remembers it (only in this browser).
-function setMoreOpen(open) {
-  document.getElementById("more").hidden = !open;
-  document.getElementById("more-toggle").setAttribute("aria-expanded", String(open));
-  try { localStorage.setItem(MORE_KEY, open ? "1" : "0"); } catch { /* private mode: it is not remembered */ }
-}
-
 function startViews() {
-  let open = true;
-  try { open = localStorage.getItem(MORE_KEY) !== "0"; } catch { /* private mode: open */ }
-  setMoreOpen(open);
-  document.getElementById("more-toggle").addEventListener("click", () => {
-    setMoreOpen(document.getElementById("more").hidden);
-  });
   addEventListener("hashchange", showView);
   showView();
 }

@@ -92,13 +92,18 @@ async function showDetail(id) {
     : "Write to the agent (a follow-up: it goes to the same session)";
   ui.show(detailBody,
     ui.el("div", { className: "buttons", style: "justify-content: space-between" },
-      ui.el("h2", {}, `Job ${job.id} `, ui.badge(job.status)),
+      ui.el("div", { className: "buttons" }, ui.badge(job.status), ui.el("span", { className: "tag" }, "job " + job.id),
+        job.folder ? ui.el("span", { className: "tag mono" }, job.folder) : null),
       ui.el("div", { className: "buttons" }, stop,
         ui.el("button", { onclick: closeJob }, "Close"))),
-    ui.el("div", { className: "muted" },
-      `${job.lead ? "Lead " + job.lead + (job.desk && job.desk !== job.lead ? ` (twin desk ${job.desk})` : "")
-        + " | " : ""}${job.model} | ${ui.money(job.cost)}`
-      + (job.folder ? ` | folder ${job.folder}` : "")),
+    ui.el("h2", { className: "job-title" }, firstLine(job.task)),
+    ui.el("div", { className: "facts" },
+      ui.el("div", {}, ui.el("b", {}, "Lead"),
+        job.lead ? job.lead + (job.desk && job.desk !== job.lead ? ` (twin desk ${job.desk})` : "") : "none"),
+      ui.el("div", {}, ui.el("b", {}, "Model"), modelTag(job.model), job.effort ? ` (${job.effort})` : ""),
+      ui.el("div", {}, ui.el("b", {}, "Cost"), ui.money(job.cost)),
+      ui.el("div", {}, ui.el("b", {}, "Started"), ui.time(job.created_at)),
+      job.check || job.reference ? ui.el("div", {}, ui.el("b", {}, "Tries"), String(job.tries)) : null),
     job.status === "queued" && job.waits_for
       ? ui.el("p", { className: "muted" }, `Waits for a free desk of ${job.waits_for}: it starts by itself `
           + "when one of its jobs ends.")
